@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Master Quiz - Grade 8 SMP</title>
+    <style>
+        :root { --primary: #1a73e8; --secondary: #34a853; --accent: #fbbc04; --bg: #f8f9fa; --card: #ffffff; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 15px; }
+        .container { background: var(--card); width: 100%; max-width: 600px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; padding: 25px; min-height: 500px; }
+        .menu-title { text-align: center; color: var(--primary); }
+        .paket-list { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+        .btn-paket { padding: 18px; border: 2px solid var(--primary); background: white; color: var(--primary); border-radius: 15px; cursor: pointer; font-weight: bold; transition: 0.3s; display: flex; justify-content: space-between; align-items: center; }
+        .btn-paket:hover { background: var(--primary); color: white; transform: scale(1.02); }
+        #quiz-area { display: none; }
+        .progress-bar { width: 100%; height: 10px; background: #eee; border-radius: 10px; margin-bottom: 15px; }
+        #progress-inner { width: 0%; height: 100%; background: var(--secondary); border-radius: 10px; transition: 0.4s; }
+        .q-meta { display: flex; justify-content: space-between; font-size: 13px; color: #666; margin-bottom: 15px; }
+        .q-text { font-size: 19px; font-weight: 600; margin-bottom: 25px; color: #202124; line-height: 1.5; }
+        .option { display: block; width: 100%; padding: 16px; margin: 10px 0; border: 2px solid #eee; border-radius: 12px; cursor: pointer; text-align: left; background: #fff; font-size: 16px; transition: 0.2s; }
+        .option:hover { border-color: var(--primary); background: #f4f8ff; }
+        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        .explanation { display: none; margin-top: 20px; padding: 15px; background: #e8f0fe; border-left: 6px solid var(--primary); border-radius: 10px; font-size: 15px; }
+        .footer { margin-top: 30px; display: flex; justify-content: space-between; align-items: center; }
+        #next-btn { padding: 14px 40px; background: #202124; color: white; border: none; border-radius: 10px; cursor: pointer; display: none; font-weight: bold; }
+        #result-area { display: none; text-align: center; }
+        .score-box { font-size: 60px; font-weight: bold; color: var(--primary); margin: 20px 0; }
+        .btn-home { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="menu-area">
+        <div class="menu-title">
+            <h2>English Master Quiz</h2>
+            <p>Pilih Paket Soal (Total 200 Soal)</p>
+        </div>
+        <div class="paket-list">
+            <button class="btn-paket" onclick="startQuiz(0)"><span>📦 Paket 1: Attention & Opinion</span> <span>40 Soal</span></button>
+            <button class="btn-paket" onclick="startQuiz(1)"><span>📦 Paket 2: Ability & Obligation</span> <span>40 Soal</span></button>
+            <button class="btn-paket" onclick="startQuiz(2)"><span>📦 Paket 3: Greeting Cards</span> <span>40 Soal</span></button>
+            <button class="btn-paket" onclick="startQuiz(4)"><span>📦 Paket 4: Narrative & Comparison</span> <span>40 Soal</span></button>
+            <button class="btn-paket" onclick="startQuiz(3)"><span>📦 Paket 5: Recount Text</span> <span>40 Soal</span></button>
+        </div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="progress-bar"><div id="progress-inner"></div></div>
+        <div class="q-meta">
+            <span id="label-paket">Paket 1</span>
+            <span id="q-counter">Soal 1/40</span>
+        </div>
+        <div id="q-text" class="q-text">Loading...</div>
+        <div id="options-grid"></div>
+        <div id="explanation" class="explanation"></div>
+        <div class="footer">
+            <div id="live-score">Skor: 0</div>
+            <button id="next-btn" onclick="nextQuestion()">Lanjut →</button>
+        </div>
+    </div>
+
+    <div id="result-area">
+        <h2 id="result-title">Selesai! ✨</h2>
+        <div class="score-box" id="final-score">0</div>
+        <button class="btn-home" onclick="location.reload()">Kembali ke Menu</button>
+    </div>
+</div>
+
+<script>
+// DATABASE SOAL LENGKAP (200 SOAL)
+const quizData = [
+    // PAKET 1
+    [{q:"Teacher: 'Attention, please!'",a:["Talk","Listen","Sleep","Run"],c:1,e:"Attention please meminta siswa mendengarkan."}, {q:"Do you understand?",a:["Opinion","Understanding","Attention","Appreciation"],c:1,e:"Mengecek pemahaman."}, {q:"What do you think?",a:["Asking opinion","Checking understanding","Showing appreciation","Asking attention"],c:0,e:"Menanyakan pendapat."}, {q:"You are smart!",a:["Opinion","Attention","Appreciation","Understanding"],c:2,e:"Memuji adalah apresiasi."}, {q:"Excuse me?",a:["Sorry","Excuse me","What","Listen"],c:1,e:"Meminta perhatian secara sopan."}, {q:"I ... think it's fun.",a:["Does","Am","Do","Is"],c:2,e:"I do think/I think."}, {q:"Is it clear?",a:["Are ready","Understand","Are happy","Want to go"],c:1,e:"Clear = paham."}, {q:"Neat synonym?",a:["Messy","Dirty","Tidy","Long"],c:2,e:"Neat = Tidy."}, {q:"Lina: '... do you understand?'",a:["Maybe","So far","Who","Where"],c:1,e:"So far (sejauh ini)."}, {q:"Great job!",a:["Understanding","Opinion","Attention","Appreciation"],c:3,e:"Pujian adalah apresiasi."}, {q:"In my opinion",a:["Menurutku","Menurutmu","Menurut mereka","Menurut kita"],c:0,e:"Artinya menurutku."}, {q:"I don't follow you.",a:["Happy","Sorry","Glad","Sure"],c:1,e:"Sorry, I don't follow you."}, {q:"Great score!",a:["No thanks","Thank you","Nevermind","Welcome"],c:1,e:"Terima kasih."}, {q:"Bus is ...",a:["Coming","Come","Came","To come"],c:0,e:"Konteks sekarang."}, {q:"Cake ... delicious.",a:["Is","Am","Are","Were"],c:0,e:"Tunggal = Is."}, {q:"I'm not ... I understand.",a:["Sure","Happy","Sad","Fine"],c:0,e:"Not sure (Ragu)."}, {q:"Wonderful!",a:["Instruction","Understanding","Appreciation","Help"],c:2,e:"Apresiasi."}, {q:"Get attention?",a:["Goodbye","Pardon me","I understand","Opinion"],c:1,e:"Pardon me."}, {q:"Know what I mean?",a:["Ability","Understanding","Permission","Opinion"],c:1,e:"Cek paham."}, {q:"It's a ... movie.",a:["Bad","Boring","Great","Sad"],c:2,e:"Positif."}, {q:"May I have your ...?",a:["Opinion","Attention","Money","Food"],c:1,e:"Attention."}, {q:"Well ...!",a:["Bad","Poor","Terrible","Done"],c:3,e:"Well done."}, {q:"Wait a ...",a:["Second","Minute","Hour","Day"],c:0,e:"Wait a second."}, {q:"Any questions?",a:["Understanding","Attention","Opinion","Greeting"],c:0,e:"Cek paham."}, {q:"I don't ... so.",a:["Believe","Feel","Think","Look"],c:2,e:"Think so."}, {q:"What an ... story!",a:["Amazing","Bad","Messy","Slow"],c:0,e:"Amazing."}, {q:"Listen to ...!",a:["Me","I","My","Mine"],c:0,e:"Me."}, {q:"Is everything ...?",a:["Ok","Sad","Bad","Dirty"],c:0,e:"Ok."}, {q:"What is your ...?",a:["Think","Opinion","Appreciate","Understand"],c:1,e:"Opinion."}, {q:"Diligent boy.",a:["Lazy","Naughty","Diligent","Dirty"],c:2,e:"Diligent."}, {q:"Can I ...?",a:["Yes, please","No, thanks","Goodbye","Fine"],c:0,e:"Yes please."}, {q:"I get it.",a:["Hungry","Understands","Wants","Angry"],c:1,e:"Understand."}, {q:"Study ...",a:["Harder","Slower","Lazy","Badly"],c:0,e:"Harder."}, {q:"Excellent!",a:["Help","Appreciation","Understanding","Opinion"],c:1,e:"Appreciation."}, {q:"Sorry to ...",a:["Help","See","Interrupt","Love"],c:2,e:"Interrupt."}, {q:"Paham?",a:["Not really","Yes, I am","I'm fine","Welcome"],c:0,e:"Not really."}, {q:"Personally I ...",a:["Look","Feel","See","Wait"],c:1,e:"Feel."}, {q:"That's ...",a:["Nice","Bad","Poor","Lazy"],c:0,e:"Nice."}, {q:"Pardon me?",a:["Attention","Understanding","Opinion","Score"],c:1,e:"Cek paham."}, {q:"The ... boy.",a:["Worse","Smartest","Bad","Lazy"],c:1,e:"Smartest."}],
+    // PAKET 2
+    [{q:"I ... swim.",a:["Can","Cannot","Will","Should"],c:0,e:"Ability."}, {q:"... you help me?",a:["Should","Must","Can","Must not"],c:2,e:"Can."}, {q:"Speak fluently ...",a:["Cannot","Can","Will not","Must not"],c:1,e:"Can."}, {q:"Will you come?",a:["Yes","No","Certainly","Sure"],c:1,e:"No."}, {q:"STOP sign.",a:["Must","Must not","Should not","Can"],c:0,e:"Must."}, {q:"Rainy.",a:["Must not","Cannot","Should","Will not"],c:2,e:"Should."}, {q:"Thirsty ...",a:["Will","Won't","Must not","Should not"],c:0,e:"Will."}, {q:"Dangerous.",a:["Must","Should","Can","Must not"],c:3,e:"Must not."}, {q:"Birds ... fly.",a:["Can","Cannot","Will not","Should"],c:0,e:"Can."}, {q:"Open window?",a:["Must","Should","Will","Must not"],c:2,e:"Will."}, {q:"Study hard.",a:["Must not","Should","Cannot","Won't"],c:1,e:"Should."}, {q:"I am sick.",a:["Will not","Can","Must","Should"],c:0,e:"Will not."}, {q:"Uniform.",a:["Can","Must","Will","Should not"],c:1,e:"Must."}, {q:"Can you play?",a:["I can","I will","I cannot","I must"],c:2,e:"I cannot."}, {q:"Baby 1 year.",a:["Can","Cannot","Will","Must"],c:1,e:"Cannot."}, {q:"Red light.",a:["Should","Can","Must","Will not"],c:2,e:"Must."}, {q:"Toothache.",a:["Must not","Should","Will not","Can"],c:1,e:"Should."}, {q:"Enough money.",a:["Will","Must not","Should not","Cannot"],c:0,e:"Will."}, {q:"Wash hands.",a:["Must not","Cannot","Should","Won't"],c:2,e:"Should."}, {q:"Help homework?",a:["I will","I won't","I cannot","I must not"],c:0,e:"I will."}, {q:"Fish ... breathe.",a:["Can","Cannot","Must","Should"],c:1,e:"Cannot."}, {q:"Late for school.",a:["Must","Should","Must not","Can"],c:2,e:"Must not."}, {q:"Tired.",a:["Must not","Should","Cannot","Will not"],c:1,e:"Should."}, {q:"Can she?",a:["She can","She will","She must","She should"],c:0,e:"She can."}, {q:"Lend pen.",a:["Will","Won't","Must not","Should not"],c:0,e:"Will."}, {q:"Clean room.",a:["Must","Must not","Cannot","Won't"],c:0,e:"Must."}, {q:"Cat ... climb.",a:["Cannot","Can","Must not","Should not"],c:1,e:"Can."}, {q:"Private area.",a:["Can","Must","Must not","Should"],c:2,e:"Must not."}, {q:"Learning now.",a:["Can","Cannot","Must","Should"],c:1,e:"Cannot."}, {q:"Will they?",a:["Will","Won't","Can","Must"],c:0,e:"Will."}, {q:"Environment.",a:["Must","Must not","Cannot","Should not"],c:0,e:"Must."}, {q:"Too much candy.",a:["Must","Should not","Can","Will"],c:1,e:"Should not."}, {q:"Can drive?",a:["Cannot","Will not","Must not","Should not"],c:0,e:"Cannot."}, {q:"Arrive station.",a:["Will","Must not","Should not","Cannot"],c:0,e:"Will."}, {q:"Suits you.",a:["Suits","Must","Can","Should"],c:0,e:"Suits."}, {q:"Tell lies.",a:["Must","Should","Must not","Can"],c:2,e:"Must not."}, {q:"Old but ...",a:["Can","Cannot","Must not","Should not"],c:0,e:"Can."}, {q:"Close door?",a:["Will","Won't","Can","Must"],c:0,e:"Will."}, {q:"Tepat waktu.",a:["Must","Cannot","Will not","Should not"],c:0,e:"Must."}, {q:"Difficult math.",a:["Can","Cannot","Will","Should"],c:1,e:"Cannot."}],
+    // PAKET 3
+    [{q:"Birthday card?",a:["Invitation","Greeting","Identity","Shopping"],c:1,e:"Greeting Card."}, {q:"Receiver?",a:["Siti","Lina","Edo","Beni"],c:1,e:"To: Lina."}, {q:"Sender?",a:["Siti","Lina","Edo","Beni"],c:0,e:"From: Siti."}, {q:"Get Well Soon?",a:["Congratulate","Invite","Recovery","Goodbye"],c:2,e:"Speedy recovery."}, {q:"Won contest.",a:["Get well","Congratulations","New Year","Sorry"],c:1,e:"Congratulations."}, {q:"Birthday party!",a:["Greeting","Announcement","Invitation","Label"],c:2,e:"Invitation."}, {q:"Place?",a:["School","Melati St","Park","Mall"],c:1,e:"Melati Street."}, {q:"Invite?",a:["Menyapa","Mengundang","Memberi","Mencuci"],c:1,e:"Mengundang."}, {q:"Graduation.",a:["Birthday","Graduation","New Year","Condolence"],c:1,e:"Graduation Card."}, {q:"Condolence?",a:["Wins","Moves","Lost loved one","New job"],c:2,e:"Duka cita."}, {q:"RSVP?",a:["Respond","Come early","Ready","Route"],c:0,e:"Mohon konfirmasi."}, {q:"Teacher card.",a:["Doctor","Parent","Student","Seller"],c:2,e:"Student and teacher."}, {q:"New house.",a:["Birthday","Housewarming","Wedding","New Year"],c:1,e:"Housewarming."}, {q:"Success synonym?",a:["Achievement","Failure","Problem","Lesson"],c:0,e:"Achievement."}, {q:"Marriage.",a:["Baby","Student","Couple","Sick"],c:2,e:"Married couple."}, {q:"7 PM.",a:["7 Morning","7 Evening","12 Noon","Midnight"],c:1,e:"Evening."}, {q:"Mother card.",a:["Father","Mother","Sister","Brother"],c:1,e:"Mother."}, {q:"Arrival?",a:["Kepergian","Kedatangan","Kematian","Kegagalan"],c:1,e:"Kedatangan."}, {q:"Sympathy loss.",a:["Birthday","Condolence","Wedding","Holiday"],c:1,e:"Condolence."}, {q:"New Year date.",a:["Jan 1st","Aug 17th","Apr 21st","Dec 25th"],c:0,e:"Januari 1."}, {q:"Baby shower.",a:["Celebrate baby","Wash baby","Buy baby","Teach baby"],c:0,e:"Celebrate new baby."}, {q:"Journey card.",a:["Sleeping","Traveling","Eating","Studying"],c:1,e:"Traveling."}, {q:"Exam wish.",a:["Anniversary","Good luck!","Congrats","Get well"],c:1,e:"Good luck."}, {q:"Best opposite?",a:["Good","Nice","Worst","Great"],c:2,e:"Worst."}, {q:"Invitation NOT.",a:["Date","Time","Place","Price"],c:3,e:"Price not included."}, {q:"Anniversary?",a:["Birth","Wedding/Event","Holiday","Grief"],c:1,e:"Annual event."}, {q:"Eid Al-Fitr.",a:["Christmas","Eid","Birthday","Wedding"],c:1,e:"Eid Card."}, {q:"Dinner invitation.",a:["Formal","Informal","Official","Greeting"],c:1,e:"Informal."}, {q:"New job.",a:["Promotion","Graduation","Birthday","New year"],c:0,e:"Promotion."}, {q:"Wish all best.",a:["Doa terbaik","Tidak suka","Pergi","Terima kasih"],c:0,e:"Mendoakan terbaik."}, {q:"RSVP action.",a:["Keep","Confirm","Throw","Give"],c:1,e:"Confirm."}, {q:"To: Uncle Sam.",a:["Uncle Sam","Father","Mother","Child"],c:0,e:"Uncle Sam."}, {q:"Best friend card.",a:["Invitation","Friendship","Wedding","Graduation"],c:1,e:"Friendship."}, {q:"Warmest wishes.",a:["Anger","Coldness","Sincere","Fear"],c:2,e:"Sincere feeling."}, {q:"Wedding for ...",a:["One person","Couple","School","Pet"],c:1,e:"Couple."}, {q:"Gold medal.",a:["First","Second","Third","Fourth"],c:0,e:"First."}, {q:"Get well?",a:["Rich","Healthy again","Smart","Big"],c:1,e:"Healthy again."}, {q:"Honored have you.",a:["Formal","Informal","Rude","Casual"],c:0,e:"Formal."}, {q:"Lovely parents.",a:["Parents","Child","Teacher","Doctor"],c:1,e:"The child."}, {q:"NOT greeting.",a:["Birthday","New Year","Shopping list","Congrats"],c:2,e:"Shopping list."}],
+    // PAKET 4 (Recount)
+    [{q:"Past experience?",a:["Narrative","Recount","Procedure","Descriptive"],c:1,e:"Recount."}, {q:"Recount structure?",a:["Goal","Identification","Orientation-Events","Orientation-Comp"],c:2,e:"Orientation-Events."}, {q:"Yesterday zoo.",a:["Go","Went","Goes","Going"],c:1,e:"Went."}, {q:"Fried rice.",a:["Eat","Eats","Ate","Eating"],c:2,e:"Ate."}, {q:"Lina ... happy.",a:["Is","Am","Are","Was"],c:3,e:"Was."}, {q:"They didn't ...",a:["Join","Joins","Joined","Joining"],c:0,e:"Join (V1)."}, {q:"Where ... you?",a:["Do","Does","Did","Done"],c:2,e:"Did."}, {q:"Orientation find?",a:["Ending","Who,where,when","Problem","How to"],c:1,e:"Who,where,when."}, {q:"New car ... ago.",a:["Buy","Buys","Bought","Buying"],c:2,e:"Bought."}, {q:"I ... homework.",a:["Do","Does","Did","Done"],c:2,e:"Did (V2)."}, {q:"Stayed beach.",a:["Stay","Stays","Stayed","Staying"],c:2,e:"Stayed."}, {q:"Studied laboratory.",a:["Study","Studied","Studies","Studying"],c:1,e:"Studied."}, {q:"Traveled Bali.",a:["Travel","Travels","Traveled","Traveling"],c:2,e:"Traveled."}, {q:"Tired ... happy.",a:["But","And","Because","So"],c:0,e:"But."}, {q:"Did you see?",a:["Don't","Didn't","Wasn't","Not"],c:1,e:"Didn't."}, {q:"Sang a song.",a:["Sing","Sings","Sang","Sung"],c:2,e:"Sang."}, {q:"Visited museum.",a:["Visit","Visited","Visits","Visiting"],c:1,e:"Visited."}, {q:"Cold night.",a:["Is","Was","Were","Are"],c:1,e:"Was."}, {q:"Lost key.",a:["Lose","Lost","Loses","Losing"],c:1,e:"Lost."}, {q:"How ... holiday?",a:["Is","Was","Were","Are"],c:1,e:"Was."}, {q:"Took photos.",a:["Take","Takes","Took","Taking"],c:2,e:"Took."}, {q:"Bought souvenirs.",a:["Bought","Buy","Buys","Buying"],c:0,e:"Bought."}, {q:"Gave homework.",a:["Give","Gives","Gave","Giving"],c:2,e:"Gave."}, {q:"Did they play?",a:["Play","Plays","Played","Playing"],c:0,e:"Play (V1)."}, {q:"Cleaned room.",a:["Clean","Cleaned","Cleans","Cleaning"],c:1,e:"Cleaned."}, {q:"Was cloudy.",a:["Is","Was","Were","Are"],c:1,e:"Was."}, {q:"Had dinner.",a:["Have","Has","Had","Having"],c:2,e:"Had."}, {q:"Saw a ghost.",a:["See","Saw","Seen","Seeing"],c:1,e:"Saw."}, {q:"Came house.",a:["Come","Came","Comes","Coming"],c:1,e:"Came."}, {q:"Met grandma.",a:["Meet","Meets","Met","Meeting"],c:2,e:"Met."}, {q:"Was bored.",a:["Is","Was","Are","Were"],c:1,e:"Was."}, {q:"Had fun.",a:["Have","Had","Has","Having"],c:1,e:"Had."}, {q:"Met friend.",a:["Meet","Met","Meets","Meeting"],c:1,e:"Met."}, {q:"They ... away.",a:["Was","Were","Are","Is"],c:1,e:"Were."}, {q:"Did you write?",a:["Write","Writes","Wrote","Writing"],c:0,e:"Write (V1)."}, {q:"Ate breakfast.",a:["Eat","Ate","Eats","Eating"],c:1,e:"Ate."}, {q:"Took 5 hours.",a:["Take","Takes","Took","Taking"],c:2,e:"Took."}, {q:"Wrote letter.",a:["Write","Writes","Wrote","Written"],c:2,e:"Wrote."}, {q:"We ... tired.",a:["Was","Were","Are","Is"],c:1,e:"Were."}, {q:"What did you do?",a:["Do","Does","Did","Done"],c:0,e:"Do (V1)."}],
+    // PAKET 5 (Narrative & Comparison)
+    [{q:"Behave animal?",a:["Folklore","Fable","Legend","Fairytale"],c:1,e:"Fable."}, {q:"Narrative purpose?",a:["Describe","Explain","Entertain","Report"],c:2,e:"Entertain."}, {q:"Problem arises?",a:["Orientation","Resolution","Complication","Reorient"],c:2,e:"Complication."}, {q:"Problem solved?",a:["Orientation","Complication","Resolution","Identify"],c:2,e:"Resolution."}, {q:"Car ... bicycle.",a:["Fast","Faster","Fastest","As fast"],c:1,e:"Faster."}, {q:"Everest is ...",a:["High","Higher","Highest","As high"],c:2,e:"Highest."}, {q:"Easier than.",a:["Easy","Easier","Easiest","As easy"],c:1,e:"Easier."}, {q:"Bigger house.",a:["Big","Bigger","Biggest","Smallest"],c:1,e:"Bigger."}, {q:"More expensive.",a:["Expensive","More expensive","Most expensive","As exp"],c:1,e:"More expensive."}, {q:"Most beautiful.",a:["Beautiful","More beautiful","Most beautiful","As beaut"],c:2,e:"Most beautiful."}, {q:"As cute as.",a:["Cute","Cuter","Cutest","More cute"],c:0,e:"Positive degree."}, {q:"Lived princess.",a:["Live","Lives","Lived","Living"],c:2,e:"Lived (V2)."}, {q:"Rabbit ... turtle.",a:["Fast","Faster","Fastest","Slow"],c:1,e:"Faster."}, {q:"Better than.",a:["Good","Better","Best","Gooder"],c:1,e:"Better."}, {q:"Worst movie.",a:["Bad","Worse","Worst","Baddest"],c:2,e:"Worst."}, {q:"Heavier than.",a:["Heavy","Heavier","Heaviest","As heavy"],c:1,e:"Heavier."}, {q:"Tallest student.",a:["Tall","Taller","Tallest","As tall"],c:2,e:"Tallest."}, {q:"Bigger fruit.",a:["Bigger","Smaller","Biggest","Smallest"],c:0,e:"Bigger."}, {q:"Narrative structure?",a:["Goal-Steps","Ori-Comp-Res","Identify","News"],c:1,e:"Ori-Comp-Res."}, {q:"More expensive bag.",a:["Expensive","More expensive","Most expensive","As exp"],c:1,e:"More expensive."}, {q:"Strongest lion.",a:["Strong","Stronger","Strongest","As strong"],c:2,e:"Strongest."}, {q:"Plane ... train.",a:["Fast","Faster","Fastest","Slow"],c:1,e:"Faster."}, {q:"Happily ever after.",a:["Orientation","Complication","Resolution","Coda"],c:2,e:"Resolution."}, {q:"Is he taller?",a:["He is","He does","He can","He will"],c:0,e:"He is."}, {q:"Sweeter soda.",a:["Sweet","Sweeter","Sweetest","As sweet"],c:1,e:"Sweeter."}, {q:"More difficult.",a:["Difficult","More difficult","Most difficult","As diff"],c:1,e:"More difficult."}, {q:"Malin Kundang.",a:["Fable","Legend","Fairytale","Sci-fi"],c:1,e:"Legend."}, {q:"Richest man.",a:["Rich","Richer","Richest","More rich"],c:2,e:"Richest."}, {q:"Higher score.",a:["High","Higher","Highest","Small"],c:1,e:"Higher."}, {q:"Slowest turtle.",a:["Slow","Slower","Slowest","Fast"],c:2,e:"Slowest."}, {q:"More crowded.",a:["Crowded","More crowded","Most crowded","As crowd"],c:1,e:"More crowded."}, {q:"Prettiest flower.",a:["Pretty","Prettier","Prettiest","More pretty"],c:2,e:"Prettiest."}, {q:"Narrative tense?",a:["Present","Past","Future","Continuous"],c:1,e:"Simple Past."}, {q:"More expensive?",a:["Expensive","More expensive","Most expensive","Expensiv"],c:1,e:"More expensive."}, {q:"Largest animal.",a:["Large","Larger","Largest","Small"],c:2,e:"Largest."}, {q:"Easier artinya?",a:["Lebih mudah","Lebih sulit","Paling mudah","Sama"],c:0,e:"Lebih mudah."}, {q:"Moral story.",a:["Beginning","Middle","End","Title"],c:2,e:"End."}, {q:"Farther house.",a:["Far","Farther","Farthest","Fast"],c:1,e:"Farther."}, {q:"More interesting.",a:["Interest","More interest","Most interest","As int"],c:1,e:"More interesting."}, {q:"Happiest day.",a:["Happy","Happier","Happiest","As happy"],c:2,e:"Happiest."}]
+];
+
+let currentPaket = [];
+let currentIdx = 0;
+let score = 0;
+
+function startQuiz(pIdx) {
+    currentPaket = quizData[pIdx];
+    currentIdx = 0;
+    score = 0;
+    document.getElementById('menu-area').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('label-paket').innerText = "Paket " + (pIdx + 1);
+    showQuestion();
+}
+
+function showQuestion() {
+    const data = currentPaket[currentIdx];
+    document.getElementById('q-text').innerHTML = data.q;
+    document.getElementById('q-counter').innerText = `Soal ${currentIdx + 1} / ${currentPaket.length}`;
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    data.a.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerText = String.fromCharCode(65 + i) + ". " + opt;
+        btn.onclick = () => checkAnswer(i, data.c, btn);
+        grid.appendChild(btn);
+    });
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('explanation').style.display = 'none';
+    const percent = ((currentIdx) / currentPaket.length) * 100;
+    document.getElementById('progress-inner').style.width = percent + "%";
+}
+
+function checkAnswer(selected, correct, btn) {
+    const opts = document.querySelectorAll('.option');
+    opts.forEach(b => b.classList.add('disabled'));
+    if (selected === correct) {
+        btn.classList.add('correct');
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        opts[correct].classList.add('correct');
+    }
+    const exp = document.getElementById('explanation');
+    exp.innerHTML = "<strong>Pembahasan:</strong> " + currentPaket[currentIdx].e;
+    exp.style.display = 'block';
+    document.getElementById('next-btn').style.display = 'block';
+    document.getElementById('live-score').innerText = "Skor: " + score;
+}
+
+function nextQuestion() {
+    currentIdx++;
+    if (currentIdx < currentPaket.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('result-area').style.display = 'block';
+    const total = Math.round((score / currentPaket.length) * 100);
+    document.getElementById('final-score').innerText = total;
+}
+</script>
+</body>
+</html>
